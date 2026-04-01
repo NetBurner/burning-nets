@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NetBurner — Superheated Tennis Balls</title>
+  <link rel="icon" href="https://www.netburner.com/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --fire:    #FF4B00;
+      --ember:   #FF9500;
+      --yellow:  #FFD000;
+      --coal:    #0D0D0D;
+      --char:    #1A1A1A;
+      --ash:     #2E2E2E;
+      --smoke:   #4A4A4A;
+      --cream:   #F5F0E8;
+      --nb-blue: #005CA9;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--coal);
+      color: var(--cream);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 900;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 48px;
+      background: rgba(13,13,13,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,75,0,0.2);
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none;
+    }
+
+    .nav-logo img {
+      height: 32px;
+      filter: brightness(0) invert(1);
+    }
+
+    .nav-wordmark {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.08em;
+      color: var(--cream);
+      line-height: 1;
+    }
+
+    .nav-wordmark span {
+      color: var(--fire);
+    }
+
+    .nav-links {
+      display: flex; gap: 32px; list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.6);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--fire); }
+
+    .nav-cta {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--fire);
+      color: white;
+      padding: 10px 24px;
+      text-decoration: none;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: background 0.2s;
+    }
+
+    .nav-cta:hover { background: var(--ember); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 120px 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* heat glow radial behind ball */
+    .hero::after {
+      content: '';
+      position: absolute;
+      right: 5%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 560px;
+      height: 560px;
+      background: radial-gradient(circle, rgba(255,149,0,0.22) 0%, rgba(255,75,0,0.1) 40%, transparent 70%);
+      border-radius: 50%;
+      animation: pulse 3s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translateY(-50%) scale(1); opacity: 0.8; }
+      50%       { transform: translateY(-50%) scale(1.08); opacity: 1; }
+    }
+
+    .hero-copy { z-index: 2; }
+
+    .hero-eyebrow {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--fire);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 8vw, 7.5rem);
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      color: var(--cream);
+      margin-bottom: 28px;
+    }
+
+    h1 em {
+      font-style: normal;
+      -webkit-text-stroke: 2px var(--fire);
+      color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: rgba(245,240,232,0.65);
+      max-width: 420px;
+      margin-bottom: 44px;
+    }
+
+    .hero-buttons {
+      display: flex; gap: 16px; flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: var(--fire);
+      color: white;
+      padding: 16px 36px;
+      text-decoration: none;
+      clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--ember); transform: translateY(-2px); }
+
+    .btn-ghost {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600;
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border: 1px solid rgba(245,240,232,0.25);
+      color: var(--cream);
+      padding: 16px 36px;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-ghost:hover { border-color: var(--fire); color: var(--fire); }
+
+    /* ── SVG TENNIS BALL ── */
+    .hero-visual {
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .ball-wrap {
+      position: relative;
+      width: 400px;
+      height: 400px;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50%       { transform: translateY(-22px) rotate(2deg); }
+    }
+
+    /* heat shimmer rings */
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,75,0,0.35);
+      animation: ring-out 2.5s ease-out infinite;
+    }
+
+    .ring:nth-child(2) { animation-delay: 0.8s; }
+    .ring:nth-child(3) { animation-delay: 1.6s; }
+
+    @keyframes ring-out {
+      0%   { width: 400px; height: 400px; top: 0; left: 0; opacity: 0.7; }
+      100% { width: 600px; height: 600px; top: -100px; left: -100px; opacity: 0; }
+    }
+
+    .ball-svg {
+      width: 400px;
+      height: 400px;
+      filter: drop-shadow(0 0 60px rgba(255,100,0,0.6)) drop-shadow(0 0 120px rgba(255,60,0,0.3));
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid rgba(255,75,0,0.2);
+      border-bottom: 1px solid rgba(255,75,0,0.2);
+    }
+
+    .stat {
+      padding: 36px 48px;
+      border-right: 1px solid rgba(255,75,0,0.1);
+    }
+
+    .stat:last-child { border-right: none; }
+
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      color: var(--fire);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 400;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.45);
+      margin-top: 4px;
+    }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 120px 48px; }
+
+    .section-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600;
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--fire);
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.4rem, 5vw, 4.2rem);
+      letter-spacing: 0.03em;
+      line-height: 1;
+      margin-bottom: 24px;
+    }
+
+    /* ── PRODUCTS ── */
+    .products-section { background: var(--char); }
+
+    .products-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 60px;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .product-card {
+      background: var(--ash);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.25s;
+    }
+
+    .product-card:hover { transform: translateY(-4px); }
+
+    .product-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--fire), var(--ember));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+
+    .product-card:hover::before { transform: scaleX(1); }
+
+    .product-icon {
+      font-size: 2.8rem;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .product-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      color: var(--cream);
+    }
+
+    .product-temp {
+      display: inline-block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: rgba(255,75,0,0.15);
+      color: var(--fire);
+      padding: 4px 10px;
+      margin-bottom: 16px;
+    }
+
+    .product-desc {
+      font-size: 0.85rem;
+      line-height: 1.65;
+      color: rgba(245,240,232,0.5);
+    }
+
+    .product-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      color: var(--ember);
+      margin-top: 24px;
+    }
+
+    /* ── TECH SECTION ── */
+    .tech-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .tech-copy h2 { margin-bottom: 20px; }
+
+    .tech-copy p {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: rgba(245,240,232,0.6);
+      margin-bottom: 16px;
+    }
+
+    .tech-specs {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: rgba(255,75,0,0.15);
+    }
+
+    .spec-item {
+      background: var(--coal);
+      padding: 20px 24px;
+    }
+
+    .spec-key {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--fire);
+      margin-bottom: 4px;
+    }
+
+    .spec-val {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      color: var(--cream);
+    }
+
+    /* cross-section diagram */
+    .ball-diagram {
+      position: relative;
+    }
+
+    .diagram-svg {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: block;
+      filter: drop-shadow(0 0 40px rgba(255,100,0,0.3));
+    }
+
+    /* ── ACCESSORIES ── */
+    .accessories-section { background: var(--char); }
+
+    .accessories-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-top: 60px;
+    }
+
+    .acc-card {
+      background: var(--coal);
+      padding: 28px;
+      border: 1px solid rgba(255,75,0,0.08);
+      transition: border-color 0.25s, transform 0.2s;
+    }
+
+    .acc-card:hover {
+      border-color: rgba(255,75,0,0.4);
+      transform: translateY(-3px);
+    }
+
+    .acc-icon { font-size: 2rem; margin-bottom: 14px; }
+
+    .acc-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+
+    .acc-desc {
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: rgba(245,240,232,0.45);
+    }
+
+    .acc-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      color: var(--ember);
+      margin-top: 16px;
+    }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 60px;
+    }
+
+    .testimonial {
+      background: var(--ash);
+      padding: 36px;
+    }
+
+    .testimonial-quote {
+      font-size: 0.9rem;
+      line-height: 1.75;
+      color: rgba(245,240,232,0.65);
+      margin-bottom: 24px;
+      font-style: italic;
+    }
+
+    .testimonial-author {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--fire);
+    }
+
+    /* ── PROMISE BAND ── */
+    .promise-band {
+      background: linear-gradient(135deg, rgba(255,75,0,0.12), rgba(255,149,0,0.06));
+      border-top: 1px solid rgba(255,75,0,0.2);
+      border-bottom: 1px solid rgba(255,75,0,0.2);
+    }
+
+    .promise-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+
+    .promise-item {
+      padding: 60px 48px;
+      border-right: 1px solid rgba(255,75,0,0.1);
+    }
+
+    .promise-item:last-child { border-right: none; }
+
+    .promise-icon { font-size: 2.2rem; margin-bottom: 20px; }
+
+    .promise-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .promise-text {
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: rgba(245,240,232,0.55);
+    }
+
+    /* ── CTA FOOTER ── */
+    .cta-section {
+      text-align: center;
+      padding: 140px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(255,75,0,0.12) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .cta-section h2 {
+      font-size: clamp(3rem, 7vw, 6rem);
+      position: relative; z-index: 2;
+    }
+
+    .cta-section p {
+      font-size: 1rem;
+      color: rgba(245,240,232,0.5);
+      margin: 20px auto 48px;
+      max-width: 500px;
+      position: relative; z-index: 2;
+    }
+
+    .cta-section .btn-primary { position: relative; z-index: 2; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: rgba(0,0,0,0.6);
+      border-top: 1px solid rgba(255,75,0,0.1);
+      padding: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .footer-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.08em;
+      color: rgba(245,240,232,0.4);
+    }
+
+    .footer-brand span { color: var(--fire); }
+
+    .footer-note {
+      font-size: 0.72rem;
+      color: rgba(245,240,232,0.25);
+      letter-spacing: 0.05em;
+    }
+
+    .footer-note a {
+      color: rgba(245,240,232,0.3);
+      text-decoration: none;
+    }
+
+    .footer-note a:hover { color: var(--fire); }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      overflow: hidden;
+      background: var(--fire);
+      padding: 12px 0;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 0;
+      animation: marquee 18s linear infinite;
+      white-space: nowrap;
+    }
+
+    .marquee-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.9);
+      padding: 0 40px;
+    }
+
+    .marquee-dot {
+      color: rgba(255,255,255,0.4);
+    }
+
+    @keyframes marquee {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="https://www.netburner.com" target="_blank">
+      <img src="https://www.netburner.com/favicon.ico" alt="NetBurner" />
+      <span class="nav-wordmark">Net<span>Burner</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#products">Products</a></li>
+      <li><a href="#tech">Technology</a></li>
+      <li><a href="#accessories">Accessories</a></li>
+      <li><a href="#why">Why NetBurner</a></li>
+    </ul>
+    <a href="#products" class="nav-cta">Shop Now</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="hero-eyebrow">🔥 25 years of burning innovation — San Diego, USA</p>
+      <h1>PLAY<br/><em>HOTTER.</em><br/>WIN MORE.</h1>
+      <p class="hero-sub">
+        NetBurner superheated tennis balls are engineered for professionals who demand extreme performance. Raised to 420°F before sealed. Every. Single. Can.
+      </p>
+      <div class="hero-buttons">
+        <a href="#products" class="btn-primary">Shop Balls</a>
+        <a href="#tech" class="btn-ghost">The Technology</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="ball-wrap">
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <!-- Glowing tennis ball SVG -->
+        <svg class="ball-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="ballGrad" cx="38%" cy="32%" r="65%">
+              <stop offset="0%"   stop-color="#FFE44A"/>
+              <stop offset="35%"  stop-color="#D4C200"/>
+              <stop offset="75%"  stop-color="#9A8B00"/>
+              <stop offset="100%" stop-color="#5C5200"/>
+            </radialGradient>
+            <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%"   stop-color="#FF6B00" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#FF0000" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="8" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="innerGlow">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <clipPath id="ballClip">
+              <circle cx="200" cy="200" r="175"/>
+            </clipPath>
+          </defs>
+          <!-- outer glow halo -->
+          <circle cx="200" cy="200" r="195" fill="url(#glowGrad)" opacity="0.8"/>
+          <!-- main ball -->
+          <circle cx="200" cy="200" r="175" fill="url(#ballGrad)" filter="url(#glow)"/>
+          <!-- seam curves -->
+          <g clip-path="url(#ballClip)" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="5" stroke-linecap="round">
+            <path d="M 80 160 Q 130 200 80 240"/>
+            <path d="M 320 160 Q 270 200 320 240"/>
+          </g>
+          <!-- heat shimmer streaks -->
+          <g clip-path="url(#ballClip)">
+            <ellipse cx="200" cy="200" rx="60" ry="170" fill="none" stroke="rgba(255,200,0,0.15)" stroke-width="3"/>
+            <ellipse cx="200" cy="200" rx="170" ry="60" fill="none" stroke="rgba(255,200,0,0.1)" stroke-width="3"/>
+          </g>
+          <!-- specular highlight -->
+          <ellipse cx="155" cy="145" rx="50" ry="30" fill="rgba(255,255,220,0.22)" transform="rotate(-25 155 145)" filter="url(#innerGlow)"/>
+          <!-- ember glow at bottom -->
+          <ellipse cx="220" cy="330" rx="80" ry="30" fill="rgba(255,80,0,0.18)" filter="url(#innerGlow)"/>
+          <!-- heat waves at top -->
+          <g opacity="0.6">
+            <path d="M 160 30 Q 168 15 180 25 Q 192 35 200 20" fill="none" stroke="#FF9500" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 185 28 Q 193 13 205 23 Q 217 33 225 18" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round"/>
+            <path d="M 210 35 Q 218 20 230 30 Q 242 40 250 25" fill="none" stroke="#FF9500" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span class="marquee-item">SUPERHEATED TO 420°F <span class="marquee-dot">◆</span></span>
+      <span class="marquee-item">ISO 9001:2015 CERTIFIED <span class="marquee-dot">◆</span></span>
+      <span class="marquee-item">INDUSTRIAL TEMPERATURE RANGE <span class="marquee-dot">◆</span></span>
+      <span class="marquee-item">DESIGNED IN SAN DIEGO, USA <span class="marquee-dot">◆</span></span>
+      <span class="marquee-item">25 YEARS OF BURNING INNOVATION <span class="marquee-dot">◆</span></span>
+      <span class="marquee-item">ONE-YEAR WARRANTY <span class="marquee-dot">◆</span></span>
+      <span class="marquee-item">SUPERHEATED TO 420°F <span class="marquee-dot">◆</span></span>
+      <span class="marquee-item">ISO 9001:2015 CERTIFIED <span class="marquee-dot">◆</span></span>
+      <span class="marquee-item">INDUSTRIAL TEMPERATURE RANGE <span class="marquee-dot">◆</span></span>
+      <span class="marquee-item">DESIGNED IN SAN DIEGO, USA <span class="marquee-dot">◆</span></span>
+      <span class="marquee-item">25 YEARS OF BURNING INNOVATION <span class="marquee-dot">◆</span></span>
+      <span class="marquee-item">ONE-YEAR WARRANTY <span class="marquee-dot">◆</span></span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num">420°F</div>
+      <div class="stat-label">Pre-Seal Temperature</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">25+</div>
+      <div class="stat-label">Years of Innovation</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">40+</div>
+      <div class="stat-label">Countries Served</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">1M+</div>
+      <div class="stat-label">Cans Deployed</div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <section id="products" class="products-section">
+    <div class="products-header">
+      <div>
+        <p class="section-label">Product Line</p>
+        <h2>CHOOSE YOUR<br/>BURN LEVEL</h2>
+      </div>
+      <a href="#" class="btn-ghost">View All Products →</a>
+    </div>
+    <div class="products-grid">
+      <div class="product-card">
+        <span class="product-icon">🎾</span>
+        <div class="product-name">SBL-3 Standard Burn</div>
+        <span class="product-temp">350°F — Recreational</span>
+        <p class="product-desc">Entry-level superheating for club players and weekend warriors. RoHS compliant. 3-can sealed tube. Ships same day.</p>
+        <div class="product-price">$24.99 / tube</div>
+      </div>
+      <div class="product-card">
+        <span class="product-icon">🔥</span>
+        <div class="product-name">MOD-7 Pro Burn</div>
+        <span class="product-temp">420°F — Tournament</span>
+        <p class="product-desc">Our most popular model. ARM-grade felt pressure chamber. Sub-millisecond bounce consistency. ITF certified. Used by pros worldwide.</p>
+        <div class="product-price">$42.99 / tube</div>
+      </div>
+      <div class="product-card">
+        <span class="product-icon">⚡</span>
+        <div class="product-name">SOMRT-1 Inferno Edition</div>
+        <span class="product-temp">580°F — Industrial</span>
+        <p class="product-desc">For extreme court conditions. Dual-core pressurized core. Rated for operation over industrial temperature ranges. Not for beginners.</p>
+        <div class="product-price">$89.99 / tube</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECH -->
+  <section id="tech">
+    <div class="tech-section">
+      <div class="tech-copy">
+        <p class="section-label">Our Technology</p>
+        <h2>ENGINEERED<br/>TO INCINERATE<br/>COMPETITION</h2>
+        <p>
+          Every NetBurner ball begins life in our San Diego facility, where it is placed inside a proprietary ARM i.MX M7-inspired thermal chamber and raised to precise superheat temperatures before being triple-sealed in nitrogen.
+        </p>
+        <p>
+          The result: a ball that bounces faster, flies truer, and maintains peak pressure 3× longer than conventional tennis balls. We don't just make balls — we network your game with cutting-edge performance infrastructure.
+        </p>
+        <div class="tech-specs">
+          <div class="spec-item">
+            <div class="spec-key">Core Pressure</div>
+            <div class="spec-val">14.7 PSI</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-key">Felt Temp Rating</div>
+            <div class="spec-val">420°F MAX</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-key">Bounce Consistency</div>
+            <div class="spec-val">±0.2ms</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-key">Shelf Life (Sealed)</div>
+            <div class="spec-val">25 Years</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-key">Operating Temp</div>
+            <div class="spec-val">-40° to 580°F</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-key">Compliance</div>
+            <div class="spec-val">RoHS / ITF</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ball-diagram">
+        <!-- Cross-section diagram -->
+        <svg class="diagram-svg" viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%"  stop-color="#FF4B00"/>
+              <stop offset="60%" stop-color="#CC2200"/>
+              <stop offset="100%" stop-color="#7A0000"/>
+            </radialGradient>
+            <radialGradient id="midGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%"  stop-color="#D4C200" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#9A8B00" stop-opacity="0.4"/>
+            </radialGradient>
+            <radialGradient id="outerGrad" cx="40%" cy="35%" r="60%">
+              <stop offset="0%"  stop-color="#FFE44A"/>
+              <stop offset="100%" stop-color="#7A6E00"/>
+            </radialGradient>
+            <clipPath id="halfClip">
+              <rect x="240" y="0" width="240" height="480"/>
+            </clipPath>
+            <clipPath id="fullClip">
+              <circle cx="240" cy="240" r="200"/>
+            </clipPath>
+          </defs>
+          <!-- full outer ball -->
+          <circle cx="240" cy="240" r="200" fill="url(#outerGrad)" opacity="0.85"/>
+          <!-- cross-section half -->
+          <g clip-path="url(#halfClip)">
+            <!-- felt layer -->
+            <circle cx="240" cy="240" r="200" fill="#B8A800"/>
+            <!-- rubber shell -->
+            <circle cx="240" cy="240" r="175" fill="#2E2E2E"/>
+            <!-- pressurized mid layer -->
+            <circle cx="240" cy="240" r="155" fill="url(#midGrad)" opacity="0.7"/>
+            <circle cx="240" cy="240" r="155" fill="none" stroke="rgba(255,150,0,0.3)" stroke-width="1"/>
+            <!-- thermal core -->
+            <circle cx="240" cy="240" r="90" fill="url(#coreGrad)"/>
+            <!-- core glow -->
+            <circle cx="240" cy="240" r="90" fill="none" stroke="rgba(255,100,0,0.6)" stroke-width="2"/>
+            <!-- center dot -->
+            <circle cx="240" cy="240" r="12" fill="#FF6B00"/>
+            <!-- divider line -->
+            <line x1="240" y1="40" x2="240" y2="440" stroke="rgba(255,75,0,0.4)" stroke-width="1" stroke-dasharray="4 4"/>
+          </g>
+          <!-- labels -->
+          <g font-family="'Barlow Condensed', sans-serif" font-size="10" letter-spacing="1" fill="rgba(245,240,232,0.5)" text-transform="uppercase">
+            <!-- core label -->
+            <line x1="330" y1="240" x2="380" y2="210" stroke="rgba(255,75,0,0.4)" stroke-width="1"/>
+            <text x="384" y="207" fill="#FF9500" font-weight="700">THERMAL CORE</text>
+            <text x="384" y="220" fill="rgba(245,240,232,0.4)">420°F / 14.7 PSI</text>
+            <!-- rubber label -->
+            <line x1="415" y1="240" x2="415" y2="300" stroke="rgba(255,75,0,0.4)" stroke-width="1"/>
+            <text x="384" y="318" fill="#FF9500" font-weight="700">RUBBER SHELL</text>
+            <text x="384" y="331" fill="rgba(245,240,232,0.4)">2.4mm / RoHS</text>
+            <!-- felt label -->
+            <line x1="438" y1="310" x2="438" y2="370" stroke="rgba(255,75,0,0.4)" stroke-width="1"/>
+            <text x="384" y="388" fill="#FF9500" font-weight="700">SUPERHEATED FELT</text>
+            <text x="384" y="401" fill="rgba(245,240,232,0.4)">Merino-grade / sealed</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCESSORIES -->
+  <section id="accessories" class="accessories-section">
+    <p class="section-label">Accessories</p>
+    <h2>THE FULL<br/>BURN ECOSYSTEM</h2>
+    <div class="accessories-grid">
+      <div class="acc-card">
+        <div class="acc-icon">🔧</div>
+        <div class="acc-name">Thermal Tube Opener</div>
+        <p class="acc-desc">Rated for 600°F cans. Insulated grip, precision blade. Never burn your fingers on a fresh can again.</p>
+        <div class="acc-price">$18.00</div>
+      </div>
+      <div class="acc-card">
+        <div class="acc-icon">🧤</div>
+        <div class="acc-name">HeatSafe Gloves</div>
+        <p class="acc-desc">Aramid-fiber gloves for handling Inferno Edition balls mid-match. Grip-coated palm. One size fits all.</p>
+        <div class="acc-price">$34.99</div>
+      </div>
+      <div class="acc-card">
+        <div class="acc-icon">🎒</div>
+        <div class="acc-name">Vacuum Ball Hopper</div>
+        <p class="acc-desc">Insulated hopper keeps 60 balls at peak temperature. Triple-wall vacuum panel. Hasp lock closure.</p>
+        <div class="acc-price">$79.00</div>
+      </div>
+      <div class="acc-card">
+        <div class="acc-icon">🌡️</div>
+        <div class="acc-name">BurnCheck Thermometer</div>
+        <p class="acc-desc">Instant-read IR thermometer with NetBurner app connectivity. Log your court temps in real time.</p>
+        <div class="acc-price">$49.99</div>
+      </div>
+      <div class="acc-card">
+        <div class="acc-icon">📦</div>
+        <div class="acc-name">Re-pressurization Kit</div>
+        <p class="acc-desc">Extend ball life with our patented pressure renewal system. Compatible with all NetBurner tubes.</p>
+        <div class="acc-price">$22.00</div>
+      </div>
+      <div class="acc-card">
+        <div class="acc-icon">🎾</div>
+        <div class="acc-name">Racket Heat Shield</div>
+        <p class="acc-desc">Carbon-fiber string guard protects your racket from prolonged Inferno Edition ball contact.</p>
+        <div class="acc-price">$27.99</div>
+      </div>
+      <div class="acc-card">
+        <div class="acc-icon">💧</div>
+        <div class="acc-name">Cooling Station</div>
+        <p class="acc-desc">Post-match deactivation unit. Safely drops ball temp from 580°F to court-legal range in 3 minutes.</p>
+        <div class="acc-price">$129.00</div>
+      </div>
+      <div class="acc-card">
+        <div class="acc-icon">📱</div>
+        <div class="acc-name">NetBurner App</div>
+        <p class="acc-desc">Track ball lifecycle, preheat scheduling, and match analytics. iOS & Android. Always free.</p>
+        <div class="acc-price">Free</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROMISE -->
+  <section id="why" class="promise-band">
+    <p class="section-label" style="text-align:center; margin-bottom:60px;">Our Promise</p>
+    <div class="promise-grid">
+      <div class="promise-item">
+        <div class="promise-icon">🏆</div>
+        <div class="promise-title">Reliability & Quality</div>
+        <p class="promise-text">Over 25 years of burning innovation from NetBurner. Our One Year Warranty has your back. Industrial temperature range and RoHS compliance mean NetBurner balls are powering courts in every extreme environment on Earth.</p>
+      </div>
+      <div class="promise-item">
+        <div class="promise-icon">🛠️</div>
+        <div class="promise-title">Support & Integrity</div>
+        <p class="promise-text">Top-rate support staffed by our dedicated US-based engineers and experts. No call centers. Track requests with our online support portal. ISO 9001:2015 certified quality management system.</p>
+      </div>
+      <div class="promise-item">
+        <div class="promise-icon">🔬</div>
+        <div class="promise-title">Designed in San Diego</div>
+        <p class="promise-text">Every ball is conceived, engineered, and superheated in San Diego, USA. Manufactured with genuine components. Built by the same team that has been networking the world's devices for a quarter century.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section>
+    <p class="section-label">What Players Say</p>
+    <h2>BURNT INTO<br/>THEIR MEMORY</h2>
+    <div class="testimonials">
+      <div class="testimonial">
+        <p class="testimonial-quote">"I had my NetBurner cans open and on the court in about 15 minutes. The balls are so hot they left scorch marks on my opponent's strings. I've never felt more alive."</p>
+        <div class="testimonial-author">— Kim C., Club Champion</div>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-quote">"As a tournament director I needed high-performance balls that could handle desert heat. NetBurner really made my event a scorching success."</p>
+        <div class="testimonial-author">— Adam C., Tournament Director</div>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-quote">"You've put us way ahead of the game and kept us ahead of schedule. NetBurner's balls and development tools have been easy to use since day one."</p>
+        <div class="testimonial-author">— Evan B., Pro Coach</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <p class="section-label">Get Started Today</p>
+    <h2>READY TO<br/>BURN?</h2>
+    <p>Join over 1 million players who have upgraded to superheated performance. Networking in one day. Burning forever.</p>
+    <a href="#products" class="btn-primary">Shop NetBurner Balls</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">Net<span>Burner</span> &nbsp;·&nbsp; Superheated Tennis</div>
+    <div class="footer-note">
+      ©2026 NetBurner &nbsp;·&nbsp; Designed with care in San Diego, USA &nbsp;·&nbsp;
+      <a href="https://www.netburner.com" target="_blank">netburner.com</a> &nbsp;·&nbsp;
+      Parody landing page — real company at <a href="https://www.netburner.com" target="_blank">netburner.com</a>
+    </div>
+  </footer>
+
+</body>
+</html>
